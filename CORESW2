@@ -1,0 +1,507 @@
+Building configuration...
+
+Current configuration : 9592 bytes
+!
+! Last configuration change at 12:10:52 UTC Mon Dec 15 2025
+!
+version 15.2
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+!
+hostname CORESW2
+!
+boot-start-marker
+boot-end-marker
+!
+!
+vrf definition Mgmt-vrf
+ !
+ address-family ipv4
+ exit-address-family
+ !
+ address-family ipv6
+ exit-address-family
+!
+enable secret 5 $1$2a4c$PQKhyyIKELJCnAV1DEile.
+!
+username admin privilege 15 secret 5 $1$hILl$uAWy7KSEcqvXUS4S94jYH1
+username test privilege 15 secret 5 $1$XERH$BWRCHeWsjuRAuzkWHBC/u0
+no aaa new-model
+switch 3 provision ws-c3850-48p
+!
+!
+!
+!
+!
+ip routing
+!
+no ip domain-lookup
+ip domain-name wsl2025.org
+!
+!
+qos queue-softmax-multiplier 100
+!
+!
+diagnostic bootup level minimal
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree vlan 10,20,30,99 priority 8192
+hw-switch switch 3 logging onboard message level 3
+!
+redundancy
+ mode sso
+!
+!
+!
+class-map match-any non-client-nrt-class
+!
+policy-map port_child_policy
+ class non-client-nrt-class
+  bandwidth remaining ratio 10
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ description LAG vers CORESW1
+ switchport trunk native vlan 666
+ switchport trunk allowed vlan 10,20,30,99,300
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface GigabitEthernet0/0
+ vrf forwarding Mgmt-vrf
+ no ip address
+ negotiation auto
+!
+interface GigabitEthernet3/0/1
+ description LAG vers CORESW1
+ switchport trunk native vlan 666
+ switchport trunk allowed vlan 10,20,30,99,300
+ switchport mode trunk
+ switchport nonegotiate
+ channel-group 1 mode active
+!
+interface GigabitEthernet3/0/2
+ description LAG vers CORESW1
+ switchport trunk native vlan 666
+ switchport trunk allowed vlan 10,20,30,99,300
+ switchport mode trunk
+ switchport nonegotiate
+ channel-group 1 mode active
+!
+interface GigabitEthernet3/0/3
+ description Trunk vers ACCSW2
+ switchport trunk native vlan 666
+ switchport trunk allowed vlan 10,20,30,99
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface GigabitEthernet3/0/4
+ description Trunk vers ACCSW1
+ switchport trunk native vlan 666
+ switchport trunk allowed vlan 10,20,30,99
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface GigabitEthernet3/0/5
+ description Trunk vers EDGE2
+ switchport trunk native vlan 666
+ switchport trunk allowed vlan 30,200,300
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface GigabitEthernet3/0/6
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/7
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/8
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/9
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/10
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/11
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/12
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/13
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/14
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/15
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/16
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/17
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/18
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/19
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/20
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/21
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/22
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/23
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/24
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/25
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/26
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/27
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/28
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/29
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/30
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/31
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/32
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/33
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/34
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/35
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/36
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/37
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/38
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/39
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/40
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/41
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/42
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/43
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/44
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/45
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/46
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/47
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/0/48
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/1/1
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/1/2
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/1/3
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet3/1/4
+ description UNUSED
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface TenGigabitEthernet3/1/1
+!
+interface TenGigabitEthernet3/1/2
+!
+interface TenGigabitEthernet3/1/3
+!
+interface TenGigabitEthernet3/1/4
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ description SERVERS
+ ip address 10.7.10.61 255.255.255.192
+ standby version 2
+ standby 10 ip 10.7.10.59
+ standby 10 preempt
+!
+interface Vlan20
+ description CLIENTS
+ ip address 10.7.21.253 255.255.254.0
+ standby 20 ip 10.7.21.252
+ standby 20 preempt
+!
+interface Vlan30
+ description DMZ
+ ip address 217.7.160.3 255.255.255.248
+!
+interface Vlan99
+ description MANAGEMENT
+ ip address 10.7.99.13 255.255.255.240
+ standby 99 ip 10.7.99.10
+ standby 99 preempt
+!
+interface Vlan200
+ description L3 vers EDGE2
+ ip address 10.7.254.18 255.255.255.252
+!
+ip forward-protocol nd
+ip http server
+ip http authentication local
+ip http secure-server
+ip route 0.0.0.0 0.0.0.0 10.7.254.17
+ip route 10.7.30.0 255.255.255.0 217.7.160.1
+ip ssh version 2
+!
+ip access-list standard MGMT_ONLY
+ permit 10.7.99.0 0.0.0.15
+ deny   any
+!
+!
+!
+!
+banner login ^C!\ Restricted access. Only for authorized people ^C
+!
+line con 0
+ exec-timeout 5 0
+ logging synchronous
+ stopbits 1
+line aux 0
+ stopbits 1
+line vty 0 4
+ access-class MGMT_ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+line vty 5 15
+ access-class MGMT_ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+!
+wsma agent exec
+ profile httplistener
+ profile httpslistener
+!
+wsma agent config
+ profile httplistener
+ profile httpslistener
+!
+wsma agent filesys
+ profile httplistener
+ profile httpslistener
+!
+wsma agent notify
+ profile httplistener
+ profile httpslistener
+!
+!
+wsma profile listener httplistener
+ transport http
+!
+wsma profile listener httpslistener
+ transport https
+!
+ap group default-group
+end

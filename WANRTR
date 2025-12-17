@@ -1,0 +1,220 @@
+
+Building configuration...
+
+Current configuration : 3940 bytes
+!
+! Last configuration change at 14:08:41 UTC Mon Dec 15 2025
+!
+version 15.5
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname WANRTR
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+ethernet lmi ce
+memory-size iomem 5
+!
+!
+!
+!
+!
+!
+no ip icmp rate-limit unreachable
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+
+
+!
+ip vrf VRF_INET
+ rd 1:1
+ route-target export 65000:2
+ route-target import 65000:2
+!
+ip vrf VRF_MAN
+ rd 2:2
+ route-target export 65000:1
+ route-target import 65000:1
+!
+!
+!
+!
+no ip domain lookup
+ip domain name wsl2025.org
+ip cef
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+license udi pid CISCO1941/K9 sn FCZ153471KJ
+license accept end user agreement
+license boot module c1900 technology-package securityk9
+license boot module c1900 technology-package datak9
+!
+!
+username test privilege 15 secret 5 $1$ugZn$0A5O90XQsagJrSJ6VekwT.
+!
+redundancy
+!
+!
+!
+!
+no cdp log mismatch duplex
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Embedded-Service-Engine0/0
+ no ip address
+ shutdown
+!
+interface GigabitEthernet0/0
+ description Liaison vers EDGE1 et EDGE2 (Trunk)
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0.13
+ description VRF_MAN vers EDGE1
+ encapsulation dot1Q 13
+ ip vrf forwarding VRF_MAN
+ ip address 10.7.254.6 255.255.255.252
+!
+interface GigabitEthernet0/0.14
+ description Liaison vers EDGE2
+ encapsulation dot1Q 14
+ ip vrf forwarding VRF_INET
+ ip address 91.7.222.98 255.255.255.252
+!
+interface GigabitEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1.15
+ description VRF_MAN vers EDGE2
+ encapsulation dot1Q 15
+ ip vrf forwarding VRF_MAN
+ ip address 10.7.254.14 255.255.255.252
+!
+interface GigabitEthernet0/1.16
+ description VRF_INET vers EDGE2
+ encapsulation dot1Q 16
+ ip vrf forwarding VRF_INET
+ ip address 31.7.126.14 255.255.255.252
+!
+interface FastEthernet0/0/0
+ description lines vers le resaux internet
+ ip vrf forwarding VRF_INET
+ ip address 8.8.7.6 255.255.255.248
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1/0
+ ip vrf forwarding VRF_MAN
+ ip address 10.116.7.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+router ospf 1 vrf VRF_MAN
+ router-id 4.4.4.4
+ redistribute connected subnets
+ passive-interface default
+ no passive-interface GigabitEthernet0/0.13
+ no passive-interface GigabitEthernet0/1.15
+ no passive-interface FastEthernet0/1/0
+ network 10.7.100.0 0.0.0.127 area 10
+ network 10.7.254.4 0.0.0.3 area 10
+ network 10.7.254.12 0.0.0.3 area 10
+ network 10.116.7.0 0.0.0.3 area 10
+ network 10.116.7.0 0.0.0.255 area 0
+!
+router bgp 65000
+ bgp router-id 4.4.4.4
+ bgp log-neighbor-changes
+ !
+ address-family ipv4 vrf VRF_INET
+  network 8.8.7.0 mask 255.255.255.248
+  network 31.7.126.12 mask 255.255.255.252
+  network 91.7.222.96 mask 255.255.255.252
+  redistribute connected
+  neighbor 31.7.126.13 remote-as 65007
+  neighbor 31.7.126.13 description Peering vers EDGE2
+  neighbor 31.7.126.13 activate
+  neighbor 91.7.222.97 remote-as 65007
+  neighbor 91.7.222.97 description Peering vers EDGE1
+  neighbor 91.7.222.97 activate
+ exit-address-family
+ !
+ address-family ipv4 vrf VRF_MAN
+ exit-address-family
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip route 0.0.0.0 0.0.0.0 10.7.254.5
+ip route 10.7.100.0 255.255.255.128 10.116.7.126
+ip route vrf VRF_INET 10.7.0.0 255.255.0.0 91.7.222.97
+ip route vrf VRF_MAN 0.0.0.0 0.0.0.0 10.7.254.5
+ip ssh version 2
+!
+!
+!
+!
+control-plane
+!
+!
+ vstack
+alias exec pman ping vrf VRF_MAN
+alias exec pinet ping vrf VRF_INET
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line 2
+ no activation-character
+ no exec
+ transport preferred none
+ transport output lat pad telnet rlogin lapb-ta mop udptn v120 ssh
+ stopbits 1
+line vty 0 4
+ privilege level 15
+ login local
+ transport input ssh
+!
+scheduler allocate 20000 1000
+!
+end
+
+

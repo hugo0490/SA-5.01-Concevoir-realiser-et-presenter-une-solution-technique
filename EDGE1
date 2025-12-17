@@ -1,0 +1,208 @@
+
+Building configuration...
+
+Current configuration : 3847 bytes
+!
+! Last configuration change at 11:36:35 UTC Mon Dec 15 2025
+!
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname EDGE1
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+memory-size iomem 5
+!
+!
+!
+!
+!
+!
+no ip icmp rate-limit unreachable
+!
+!
+!
+!
+!
+!
+!
+!
+
+
+!
+!
+!
+!
+no ip domain lookup
+ip domain name wsl2025.org
+ip cef
+no ipv6 cef
+multilink bundle-name authenticated
+!
+!
+!
+cts logging verbose
+!
+!
+license udi pid CISCO2901/K9 sn FCZ201870PJ
+license boot module c2900 technology-package datak9
+!
+!
+username test privilege 15 secret 5 $1$Sjbc$79gg.apxIAIYI6xC4moxI.
+!
+redundancy
+!
+no cdp log mismatch duplex
+!
+ip tcp synwait-time 5
+ip ssh version 2
+!
+!
+!
+!
+interface Loopback0
+ description Provider Independent IP
+ ip address 191.7.157.33 255.255.255.240
+!
+interface Embedded-Service-Engine0/0
+ no ip address
+ shutdown
+!
+interface GigabitEthernet0/0
+ description Liaison vers MANWANRTR
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0.13
+ description VRF_MAN vers MANWANRTR
+ encapsulation dot1Q 13
+ ip address 10.7.254.5 255.255.255.252
+ ip ospf 1 area 10
+!
+interface GigabitEthernet0/0.14
+ description VRF_INET vers MANWANRTR
+ encapsulation dot1Q 14
+ ip address 91.7.222.97 255.255.255.252
+ ip nat outside
+ ip virtual-reassembly in
+!
+interface GigabitEthernet0/1
+ description Liaison vers LAN et EDGE2
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1.30
+ encapsulation dot1Q 30
+ ip address 217.7.160.6 255.255.255.248
+ ip nat inside
+ ip virtual-reassembly in
+ standby version 2
+ standby 1 ip 217.7.160.2
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/1.100
+ description Liaison vers CORESW1 (VLAN 100)
+ encapsulation dot1Q 100
+ ip address 10.7.254.1 255.255.255.252
+ ip nat inside
+ ip virtual-reassembly in
+ ip ospf 1 area 10
+!
+interface GigabitEthernet0/1.300
+ description Liaison iBGP vers EDGE2 (VLAN 300)
+ encapsulation dot1Q 300
+ ip address 10.7.254.9 255.255.255.252
+ ip ospf 1 area 10
+!
+interface GigabitEthernet0/0/0
+ description Libre pour expansion
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+!
+router ospf 1
+ router-id 1.1.1.1
+ passive-interface GigabitEthernet0/0.14
+ network 10.7.254.0 0.0.0.255 area 10
+!
+router bgp 65007
+ bgp log-neighbor-changes
+ neighbor 10.7.254.10 remote-as 65007
+ neighbor 10.7.254.10 description Peering iBGP vers EDGE2
+ neighbor 91.7.222.98 remote-as 65000
+ neighbor 91.7.222.98 description Peering eBGP vers MANRTR
+ !
+ address-family ipv4
+  network 10.0.0.0 mask 255.255.0.0
+  network 10.7.254.0 mask 255.255.255.252
+  network 191.7.157.32 mask 255.255.255.240
+  redistribute connected
+  neighbor 10.7.254.10 activate
+  neighbor 10.7.254.10 next-hop-self
+  neighbor 91.7.222.98 activate
+ exit-address-family
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip nat inside source list NAT_INSIDE interface GigabitEthernet0/0.14 overload
+ip nat inside source static tcp 10.7.10.3 443 191.7.157.33 443 extendable
+ip nat inside source static udp 10.7.10.2 4443 191.7.157.33 4443 extendable
+ip route 0.0.0.0 0.0.0.0 91.7.222.98
+ip route 10.7.0.0 255.255.0.0 10.7.254.2
+!
+ip access-list extended NAT_INSIDE
+ permit ip 10.7.10.0 0.0.0.63 any
+ permit ip 10.7.40.0 0.0.0.63 any
+ permit ip 10.7.21.0 0.0.0.255 any
+ permit ip 10.7.99.0 0.0.0.255 any
+!
+!
+!
+!
+control-plane
+!
+!
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line 2
+ no activation-character
+ no exec
+ transport preferred none
+ transport output lat pad telnet rlogin lapb-ta mop udptn v120 ssh
+ stopbits 1
+line vty 0 4
+ login local
+ transport input ssh
+!
+scheduler allocate 20000 1000
+!
+end
+
